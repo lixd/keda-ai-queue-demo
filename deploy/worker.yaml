@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: worker
+  namespace: keda-ai-demo
+spec:
+  replicas: 0
+  selector:
+    matchLabels:
+      app: worker
+  template:
+    metadata:
+      labels:
+        app: worker
+    spec:
+      containers:
+        - name: worker
+          image: keda-ai-queue-demo:latest
+          imagePullPolicy: IfNotPresent
+          args: ["worker"]
+          env:
+            - name: QUEUE_NAME
+              value: inference-requests
+            - name: PROCESSING_DELAY_SECONDS
+              value: "15"
+            - name: WORKER_CONCURRENCY
+              value: "1"
+          envFrom:
+            - secretRef:
+                name: postgres-secret
+            - secretRef:
+                name: rabbitmq-secret
